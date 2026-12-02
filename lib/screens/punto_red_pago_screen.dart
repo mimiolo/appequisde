@@ -85,9 +85,14 @@ class _PuntoRedPagoScreenState extends State<PuntoRedPagoScreen> {
         PaymentData.identificador = _identificadorCtrl.text.trim();
         PaymentData.saldo = saldo - widget.producto.precio;
 
-        // ⚡ ABRIMOS PAYPAL EN LA MISMA PESTAÑA
+        // ⚡ ABRIMOS PAYPAL EN LA MISMA PESTAÑA (Forzando la redirección)
         final uri = Uri.parse(approvalUrl);
-        await launchUrl(uri, mode: LaunchMode.platformDefault);
+        if (await canLaunchUrl(uri)) {
+          // Usamos webOnlyWindowName para forzar que se abra en la misma ventana
+          await launchUrl(uri, webOnlyWindowName: '_self');
+        } else {
+          throw Exception('No se pudo abrir la pasarela de PayPal.');
+        }
       } else {
         final aprobado = await Navigator.push<bool>(
           context,
