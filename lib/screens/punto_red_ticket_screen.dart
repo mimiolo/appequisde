@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb; // ⚡ IMPORTANTE
 
 import '../models/punto_red_transaccion.dart';
+import 'login_screen.dart'; // ⚡ IMPORTANTE
 
 class PuntoRedTicketScreen extends StatelessWidget {
   final PuntoRedTransaccion tx;
@@ -165,9 +167,21 @@ class PuntoRedTicketScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    onPressed: () =>
+                    onPressed: () {
+                      // ⚡ SOLUCIÓN PARA WEB: Si estamos en web, mandamos al login limpiando la pila
+                      if (kIsWeb) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (_) => const LoginScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      } else {
+                        // En móvil, solo regresamos al inicio
                         Navigator.of(context)
-                            .popUntil((route) => route.isFirst),
+                            .popUntil((route) => route.isFirst);
+                      }
+                    },
                     child: const Text(
                       'VOLVER AL CATÁLOGO',
                       style: TextStyle(fontWeight: FontWeight.bold),
