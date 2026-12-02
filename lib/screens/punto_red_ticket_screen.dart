@@ -68,6 +68,7 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   style: const TextStyle(fontSize: 14, color: Colors.black54),
                 ),
 
+                // ⚡ RECUADRO DEL PIN (Si es que existe)
                 if (tx.pin.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Container(
@@ -93,14 +94,51 @@ class PuntoRedTicketScreen extends StatelessWidget {
                             color: Colors.black87,
                           ),
                         ),
-                        if (tx.legend.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            tx.legend,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 12),
+                      ],
+                    ),
+                  ),
+                ],
+
+                // ⚡ NUEVO RECUADRO DE LEYENDA / INSTRUCCIONES (Para todos los servicios que lo tengan)
+                if (tx.legend.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      border: Border.all(color: Colors.blue.shade300),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      children: [
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              color: Colors.blue,
+                              size: 20,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Instrucciones del servicio',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          tx.legend,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.black87,
+                            height: 1.4,
                           ),
-                        ],
+                        ),
                       ],
                     ),
                   ),
@@ -167,7 +205,6 @@ class PuntoRedTicketScreen extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      // ⚡ LIMPIAMOS TODO EL HISTORIAL Y VAMOS AL LOGIN
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(builder: (_) => const LoginScreen()),
                         (route) => false,
