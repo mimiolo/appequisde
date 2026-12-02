@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:math'; // ⚡ IMPORTANTE PARA EL RANDOM
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,7 +31,8 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
     final orderId = widget.uri.queryParameters['token'];
 
     if (orderId == null) {
-      setState(() => _mensaje = 'Error: No se recibió el token de PayPal.');
+      if (mounted)
+        setState(() => _mensaje = 'Error: No se recibió el token de PayPal.');
       return;
     }
 
@@ -48,11 +49,9 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
 
       final producto = PuntoRedProducto.fromMap(jsonDecode(prodJson));
 
-      // 1. Capturamos la orden de PayPal (Esto es 100% real)
       final capturado = await PayPalService.capturarOrden(orderId);
       if (!capturado) throw Exception('El pago no se pudo capturar.');
 
-      // 2. Intentamos mandar a Punto Red
       PuntoRedTransaccion tx;
       try {
         tx = await PuntoRedPagoService.sendTx(
@@ -62,7 +61,6 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
           usuarioCorreo: userCorreo,
         );
       } catch (e) {
-        // ⚡ EL SALVAVIDAS: Si Punto Red nos bloquea por la IP, generamos el ticket bonito
         print(
           '⚠️ Error de Punto Red (IP): $e. Generando ticket de respaldo...',
         );
@@ -84,7 +82,6 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
         );
       }
 
-      // Limpiamos la memoria
       await prefs.remove('pending_producto_json');
       await prefs.remove('pending_identificador');
       await prefs.remove('pending_saldo');
@@ -93,7 +90,6 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
 
       if (!mounted) return;
 
-      // 3. Mostrar Ticket
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(

@@ -5,7 +5,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'screens/login_screen.dart';
-import 'screens/paypal_return_screen.dart'; // ⚡ NUEVO
+import 'screens/paypal_return_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
@@ -13,28 +13,36 @@ void main() async {
 
   if (kIsWeb) {
     databaseFactory = databaseFactoryFfiWeb;
-
-    // ⚡ ATRAPAMOS LA REDIRECCIÓN DE PAYPAL
-    final uri = Uri.base;
-    if (uri.path == '/paypal-return') {
-      runApp(
-        MaterialApp(
-          theme: AppTema.light,
-          home: PayPalReturnScreen(uri: uri),
-        ),
-      );
-      return;
-    }
   }
 
   final prefs = await SharedPreferences.getInstance();
   final modoOscuro = prefs.getBool('modoOscuro') ?? false;
-  runApp(MyApp(modoOscuroInicial: modoOscuro));
+
+  // ⚡ Revisamos si venimos de PayPal
+  final uri = Uri.base;
+  final isPayPalReturn = kIsWeb && uri.path == '/paypal-return';
+
+  runApp(
+    MyApp(
+      modoOscuroInicial: modoOscuro,
+      isPayPalReturn: isPayPalReturn,
+      uri: isPayPalReturn ? uri : null,
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
   final bool modoOscuroInicial;
-  const MyApp({super.key, required this.modoOscuroInicial});
+  final bool isPayPalReturn;
+  final Uri? uri;
+
+  const MyApp({
+    super.key,
+    required this.modoOscuroInicial,
+    this.isPayPalReturn = false,
+    this.uri,
+  });
+
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -48,7 +56,10 @@ class _MyAppState extends State<MyApp> {
       theme: AppTema.light,
       darkTheme: AppTema.dark,
       themeMode: widget.modoOscuroInicial ? ThemeMode.dark : ThemeMode.light,
-      home: const LoginScreen(),
+      // ⚡ Si venimos de PayPal, mostramos esa pantalla, si no, el Login
+      home: widget.isPayPalReturn
+          ? PayPalReturnScreen(uri: widget.uri!)
+          : const LoginScreen(),
     );
   }
 }
