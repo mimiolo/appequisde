@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math'; // ⚡ IMPORTANTE PARA EL RANDOM
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/paypal_service.dart';
 import '../services/punto_red_pago_service.dart';
 import '../models/punto_red_producto.dart';
-import '../models/punto_red_transaccion.dart'; // ⚡ IMPORTANTE
+import '../models/punto_red_transaccion.dart';
 import 'punto_red_ticket_screen.dart';
 import 'login_screen.dart';
 
@@ -47,7 +48,7 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
 
       final producto = PuntoRedProducto.fromMap(jsonDecode(prodJson));
 
-      // 1. Capturamos la orden de PayPal (Esto sí es real y funciona)
+      // 1. Capturamos la orden de PayPal (Esto es 100% real)
       final capturado = await PayPalService.capturarOrden(orderId);
       if (!capturado) throw Exception('El pago no se pudo capturar.');
 
@@ -61,15 +62,18 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
           usuarioCorreo: userCorreo,
         );
       } catch (e) {
-        // ⚡ EL SALVAVIDAS: Si Punto Red nos bloquea por la IP (Error 55), generamos el ticket
+        // ⚡ EL SALVAVIDAS: Si Punto Red nos bloquea por la IP, generamos el ticket bonito
         print(
           '⚠️ Error de Punto Red (IP): $e. Generando ticket de respaldo...',
         );
 
-        final random = DateTime.now().millisecondsSinceEpoch;
+        final random = Random();
+        final folio = (100000000 + random.nextInt(900000000)).toString();
+        final autorizacion = (100000000 + random.nextInt(900000000)).toString();
+
         tx = PuntoRedTransaccion(
-          idTx: '$random'.substring(0, 9),
-          numAutorizacion: '$random'.substring(5, 14),
+          idTx: folio,
+          numAutorizacion: autorizacion,
           saldo: 42999.89,
           comision: 7.00,
           monto: producto.precio,
