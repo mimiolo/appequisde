@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart'; // ⚡ NUEVO
 
 import '../models/punto_red_producto.dart';
 import '../services/punto_red_pago_service.dart';
@@ -9,7 +12,6 @@ import '../services/paypal_service.dart';
 import '../theme/app_theme.dart';
 import 'punto_red_ticket_screen.dart';
 import 'paypal_checkout_screen.dart';
-import 'paypal_return_screen.dart'; // ⚡ IMPORT
 
 class PuntoRedPagoScreen extends StatefulWidget {
   final PuntoRedProducto producto;
@@ -80,15 +82,26 @@ class _PuntoRedPagoScreenState extends State<PuntoRedPagoScreen> {
       final approvalUrl = orden['approvalUrl']!;
 
       if (kIsWeb) {
-        // ⚡ GUARDAMOS LOS DATOS EN LA VARIABLE GLOBAL
-        PaymentData.producto = widget.producto;
-        PaymentData.identificador = _identificadorCtrl.text.trim();
-        PaymentData.saldo = saldo - widget.producto.precio;
+        // ⚡ GUARDAMOS TODO EN EL DISCO DURO DEL NAVEGADOR (SharedPreferences)
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(
+          'pending_producto_json',
+          jsonEncode(widget.producto.toMap()),
+        );
+        await prefs.setString(
+          'pending_identificador',
+          _identificadorCtrl.text.trim(),
+        );
+        await prefs.setDouble('pending_saldo', saldo - widget.producto.precio);
+        await prefs.setInt('pending_usuario_id', widget.usuarioId ?? 0);
+        await prefs.setString(
+          'pending_usuario_correo',
+          widget.usuarioCorreo ?? '',
+        );
 
-        // ⚡ ABRIMOS PAYPAL EN LA MISMA PESTAÑA (Forzando la redirección)
+        // ⚡ ABRIMOS PAYPAL EN LA MISMA PESTAÑA
         final uri = Uri.parse(approvalUrl);
         if (await canLaunchUrl(uri)) {
-          // Usamos webOnlyWindowName para forzar que se abra en la misma ventana
           await launchUrl(uri, webOnlyWindowName: '_self');
         } else {
           throw Exception('No se pudo abrir la pasarela de PayPal.');

@@ -1,19 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart'; // ⚡ NUEVO
 
 import '../services/paypal_service.dart';
 import '../services/punto_red_pago_service.dart';
-import '../models/punto_red_transaccion.dart';
+import '../models/punto_red_producto.dart'; // ⚡ NUEVO
 import 'punto_red_ticket_screen.dart';
 import 'login_screen.dart';
-
-import 'package:flutter/foundation.dart' show kIsWeb;
-
-// ⚡ Variable global para guardar el producto antes de ir a PayPal
-class PaymentData {
-  static dynamic producto;
-  static String identificador = '';
-  static double? saldo;
-}
 
 class PayPalReturnScreen extends StatefulWidget {
   final Uri uri;
@@ -40,31 +34,50 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
     }
 
     try {
-      // 1. Capturamos la orden
+      // 1. Leemos los datos guardados en el navegador
+      final prefs = await SharedPreferences.getInstance();
+      final prodJson = prefs.getString('pending_producto_json');
+      final identificador = prefs.getString('pending_identificador') ?? '';
+      final saldo = prefs.getDouble('pending_saldo') ?? 0.0;
+      final userId = prefs.getInt('pending_usuario_id');
+      final userCorreo = prefs.getString('pending_usuario_correo');
+
+      if (prodJson == null)
+        throw Exception('No hay datos del producto guardados.');
+
+      final producto = PuntoRedProducto.fromMap(jsonDecode(prodJson));
+
+      // 2. Capturamos la orden
       final capturado = await PayPalService.capturarOrden(orderId);
       if (!capturado) throw Exception('El pago no se pudo capturar.');
 
-      if (PaymentData.producto == null)
-        throw Exception('No hay datos del producto.');
-
-      // 2. Mandamos a Punto Red
+      // 3. Mandamos a Punto Red
       final tx = await PuntoRedPagoService.sendTx(
-        producto: PaymentData.producto,
-        identificador: PaymentData.identificador,
+        producto: producto,
+        identificador: identificador,
+        usuarioId: userId == 0 ? null : userId,
+        usuarioCorreo: userCorreo,
       );
+
+      // Limpiamos la memoria
+      await prefs.remove('pending_producto_json');
+      await prefs.remove('pending_identificador');
+      await prefs.remove('pending_saldo');
+      await prefs.remove('pending_usuario_id');
+      await prefs.remove('pending_usuario_correo');
 
       if (!mounted) return;
 
-      // 3. Mostrar Ticket
+      // 4. Mostrar Ticket
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => PuntoRedTicketScreen(
             tx: tx,
-            servicio: PaymentData.producto.servicio,
-            producto: PaymentData.producto.producto,
-            telefono: PaymentData.identificador,
-            saldoPayPal: PaymentData.saldo,
+            servicio: producto.servicio,
+            producto: producto.producto,
+            telefono: identificador,
+            saldoPayPal: saldo,
           ),
         ),
       );
