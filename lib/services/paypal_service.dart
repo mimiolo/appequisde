@@ -9,8 +9,10 @@ class PayPalService {
       'EArU8HxBllA2JA__9CoIrGqeehrqpqFuQhPlsMY7DouVZNWZVsbbx2P5-3bsLJ7A90OhiAjkUBvP1C2w';
   static const String _api = 'https://api-m.sandbox.paypal.com';
 
-  static const String returnUrl = 'https://example.com/paypal/return';
-  static const String cancelUrl = 'https://example.com/paypal/cancel';
+  static const String returnUrl =
+      'https://seguridad-app-flutter.onrender.com/paypal-return';
+  static const String cancelUrl =
+      'https://seguridad-app-flutter.onrender.com/cancel';
 
   // ⚡ Caché local para que el saldo se actualice visualmente al instante
   static double? _saldoCache;
