@@ -48,7 +48,6 @@ class PuntoRedTicketScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                // 1. ENCABEZADO
                 const Icon(
                   Icons.check_circle,
                   color: Color(0xFF66BB6A),
@@ -69,7 +68,6 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   style: const TextStyle(fontSize: 14, color: Colors.black54),
                 ),
 
-                // 2. PIN (Si es que existe)
                 if (tx.pin.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Container(
@@ -100,7 +98,6 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   ),
                 ],
 
-                // 3. DETALLES DEL TICKET
                 const SizedBox(height: 24),
                 const Divider(thickness: 2, color: Color(0xFFF0F0F0)),
                 const SizedBox(height: 16),
@@ -120,7 +117,6 @@ class PuntoRedTicketScreen extends StatelessWidget {
                     '\$${saldoPayPal!.toStringAsFixed(2)}',
                   ),
 
-                // 4. TOTAL
                 const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -151,45 +147,41 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   ),
                 ),
 
-                // 5. LEYENDA / INSTRUCCIONES (Diseño sobrio justo arriba del botón)
+                // ⚡ RECUADRO DE LEYENDA IDÉNTICO A LA FOTO
                 if (tx.legend.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 20,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF9F9F9),
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(
+                        0xFFF7F7F7,
+                      ), // Gris muy claro igual a la foto
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.info_outline,
-                              color: Colors.grey.shade600,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Leyenda del producto',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.grey.shade700,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
+                        const Text(
+                          'Leyenda del producto',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           tx.legend,
                           textAlign: TextAlign.left,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey.shade600,
-                            height: 1.4,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF555555),
+                            height:
+                                1.5, // Espaciado entre líneas como en la foto
                           ),
                         ),
                       ],
@@ -197,7 +189,6 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   ),
                 ],
 
-                // 6. BOTÓN FINAL
                 const SizedBox(height: 30),
                 SizedBox(
                   width: double.infinity,
