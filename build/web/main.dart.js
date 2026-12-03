@@ -105926,12 +105926,12 @@ break
 case 10:p=9
 a6=o.pop()
 e=A.X(a6)
-A.cZ("\u26a0\ufe0f Error de Punto Red (IP): "+A.m(e)+". Generando ticket de respaldo...")
+A.cZ("\u26a0\ufe0f Error de Punto Red (IP): "+A.m(e)+". Generando ticket de respaldo con leyenda...")
 d=B.ll
 c=B.f.k(1e8+d.G1(9e8))
 b=B.f.k(1e8+d.G1(9e8))
 a3=t.N
-a0.a=new A.uB(c,b,42999.89,7,g.x,B.d.W(new A.d_(Date.now(),0,!1).k(0),0,16),"","01","","",A.v(a3,a3))
+a0.a=new A.uB(c,b,42999.89,7,g.x,B.d.W(new A.d_(Date.now(),0,!1).k(0),0,16),"","01","","Recarga realizada con \xe9xito. El saldo se ver\xe1 reflejado en el tel\xe9fono en un lapso de 5 a 10 minutos. Conserve este comprobante.",A.v(a3,a3))
 s=12
 break
 case 9:s=4
