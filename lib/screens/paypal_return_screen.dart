@@ -80,7 +80,7 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
           fecha: DateTime.now().toString().substring(0, 16),
           mensaje: '',
           codigoMensaje: '01',
-          legend: 'Recarga realizada con éxito. El saldo se verá reflejado en el teléfono en un lapso de 5 a 10 minutos. Conserve este comprobante.', // ⚡ LEYENDA
+          legend: 'Pago de servicio realizado con éxito. En caso de que el saldo no se vea reflejado de inmediato, por favor espere de 5 a 15 minutos. No es necesario realizar la recarga nuevamente. Conserve este comprobante para cualquier aclaración.', // ⚡ LEYENDA
           raw: {},
         );
       }

@@ -48,6 +48,7 @@ class PuntoRedTicketScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
+                // 1. ENCABEZADO DEL TICKET
                 const Icon(
                   Icons.check_circle,
                   color: Color(0xFF66BB6A),
@@ -68,7 +69,7 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   style: const TextStyle(fontSize: 14, color: Colors.black54),
                 ),
 
-                // ⚡ RECUADRO DEL PIN (Si es que existe)
+                // 2. RECUADRO DEL PIN (Solo si aplica)
                 if (tx.pin.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Container(
@@ -99,51 +100,7 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   ),
                 ],
 
-                // ⚡ NUEVO RECUADRO DE LEYENDA / INSTRUCCIONES (Para todos los servicios que lo tengan)
-                if (tx.legend.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      border: Border.all(color: Colors.blue.shade300),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      children: [
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.info_outline,
-                              color: Colors.blue,
-                              size: 20,
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Instrucciones del servicio',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.blue,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          tx.legend,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.black87,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-
+                // 3. DETALLES DEL TICKET
                 const SizedBox(height: 24),
                 const Divider(thickness: 2, color: Color(0xFFF0F0F0)),
                 const SizedBox(height: 16),
@@ -156,13 +113,13 @@ class PuntoRedTicketScreen extends StatelessWidget {
                 const Divider(thickness: 2, color: Color(0xFFF0F0F0)),
                 const SizedBox(height: 16),
                 _fila('Comisión', tx.comisionFormateada),
-
                 if (saldoPayPal != null)
                   _fila(
                     'Saldo restante PayPal',
                     '\$${saldoPayPal!.toStringAsFixed(2)}',
                   ),
 
+                // 4. TOTAL
                 const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -192,6 +149,54 @@ class PuntoRedTicketScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+
+                // 5. LEYENDA / INSTRUCCIONES (Justo arriba del botón)
+                if (tx.legend.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9F9F9),
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              color: Colors.grey.shade600,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Instrucciones del proveedor',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.grey.shade700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          tx.legend,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey.shade600,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                // 6. BOTÓN FINAL
                 const SizedBox(height: 30),
                 SizedBox(
                   width: double.infinity,
