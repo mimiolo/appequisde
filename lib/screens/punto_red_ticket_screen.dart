@@ -95,14 +95,6 @@ class PuntoRedTicketScreen extends StatelessWidget {
                             color: Colors.black87,
                           ),
                         ),
-                        if (tx.legend.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            tx.legend,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -114,15 +106,9 @@ class PuntoRedTicketScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 _fila('Servicio', servicio),
                 _fila('Producto', producto),
-                _fila(
-                  'Teléfono/Ref',
-                  telefono,
-                ), // ⚡ AQUÍ SALE EL TELÉFONO O REFERENCIA
+                _fila('Teléfono/Ref', telefono),
                 _fila('Fecha', tx.fecha),
-                _fila(
-                  'Autorización',
-                  tx.numAutorizacion,
-                ), // ⚡ AQUÍ SALE EL NÚMERO DE AUTORIZACIÓN
+                _fila('Autorización', tx.numAutorizacion),
                 const SizedBox(height: 16),
                 const Divider(thickness: 2, color: Color(0xFFF0F0F0)),
                 const SizedBox(height: 16),
@@ -165,7 +151,7 @@ class PuntoRedTicketScreen extends StatelessWidget {
                   ),
                 ),
 
-                // 5. LEYENDA / INSTRUCCIONES (Diseño estilo GPago, justo arriba del botón)
+                // 5. LEYENDA / INSTRUCCIONES (Diseño sobrio justo arriba del botón)
                 if (tx.legend.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   Container(

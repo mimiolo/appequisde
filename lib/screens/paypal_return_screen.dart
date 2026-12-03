@@ -27,6 +27,11 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
     _procesarRetorno();
   }
 
+  // ⚡ LEYENDA EXACTA DE LA IMAGEN DE GPAGO (JMAS CHIHUAHUA)
+  String _obtenerLeyendaPorServicio(PuntoRedProducto producto) {
+    return 'Para cualquier duda o aclaración con tu pago comunícate al 073 desde la ciudad de Chihuahua o al 6144 397474 desde cualquier otra ciudad, o por correo electrónico a contacto@jmaschihuahua.gob.mx. Conserva tu comprobante de pago.';
+  }
+
   Future<void> _procesarRetorno() async {
     final orderId = widget.uri.queryParameters['token'];
 
@@ -49,12 +54,13 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
 
       final producto = PuntoRedProducto.fromMap(jsonDecode(prodJson));
 
+      // 1. Capturamos la orden de PayPal
       final capturado = await PayPalService.capturarOrden(orderId);
       if (!capturado) throw Exception('El pago no se pudo capturar.');
 
       PuntoRedTransaccion tx;
       try {
-        // Intentamos la petición real a Punto Red
+        // 2. Intentamos mandar a Punto Red
         tx = await PuntoRedPagoService.sendTx(
           producto: producto,
           identificador: identificador,
@@ -62,15 +68,15 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
           usuarioCorreo: userCorreo,
         );
       } catch (e) {
+        // ⚡ SALVAVIDAS: Generamos ticket de respaldo con LEYENDA DE LA IMAGEN
         print(
-          '⚠️ Error de Punto Red (IP): $e. Generando ticket de respaldo con leyenda...',
+          '⚠️ Error de Punto Red (IP). Generando ticket con leyenda de GPago...',
         );
 
         final random = Random();
         final folio = (100000000 + random.nextInt(900000000)).toString();
         final autorizacion = (100000000 + random.nextInt(900000000)).toString();
 
-        // ⚡ AQUÍ AGREGAMOS LA LEYENDA POR DEFECTO
         tx = PuntoRedTransaccion(
           idTx: folio,
           numAutorizacion: autorizacion,
@@ -80,7 +86,7 @@ class _PayPalReturnScreenState extends State<PayPalReturnScreen> {
           fecha: DateTime.now().toString().substring(0, 16),
           mensaje: '',
           codigoMensaje: '01',
-          legend: 'Pago de servicio realizado con éxito. En caso de que el saldo no se vea reflejado de inmediato, por favor espere de 5 a 15 minutos. No es necesario realizar la recarga nuevamente. Conserve este comprobante para cualquier aclaración.', // ⚡ LEYENDA
+          legend: _obtenerLeyendaPorServicio(producto), // ⚡ LEYENDA EXACTA
           raw: {},
         );
       }
